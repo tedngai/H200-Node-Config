@@ -1,5 +1,9 @@
 # Operations
 
+**2026-11-28 UTC:** The operator requested a return to DSpark after seeing
+more mistakes with DFly2 in real use. DFly2 is still live; the exact rollback
+unit and its local pinned image have been verified. See the steps below.
+
 **2026-11-27:** the operator selected DFly2 after the full-checkpoint pilot.
 The prior phase 2b DSpark unit is the exact rollback. Follow
 [`ANGELSPEC_TEST.md`](ANGELSPEC_TEST.md) for the DFly2 install and readiness
@@ -23,6 +27,32 @@ It preserves every tested 2b flag and adds only operational hardening:
   than starting with a missing model/cache mount;
 - the existing `Requires=docker.service nvidia-fabricmanager.service` and
   `Conflicts=sglang-glm53.service sglang-glm53-flash.service` are retained.
+
+### Restore DSpark from DFly2 (user-run; needs sudo)
+
+From the repository root, check that both gauges are zero just before the
+restart. Allow about 9–10 minutes of downtime for startup. Save the installed
+DFly2 unit because it contains the host's actual cache paths.
+
+```bash
+curl -fsS http://127.0.0.1:8012/metrics | grep -E '^sglang:num_(running|queue)_reqs'
+```
+
+```bash
+unit=/etc/systemd/system/sglang-dsv41.service
+backup=$(sudo mktemp -d /var/backups/sglang-dsv41.XXXXXX) &&
+sudo cp -av "$unit" "$backup/" &&
+sudo install -m 0644 \
+  configs/systemd/candidates/sglang-dsv41-8012-pratt-high-mr16-nodelay-ctx409600-overlap2b-production.service \
+  "$unit" &&
+sudo systemctl daemon-reload &&
+sudo systemctl restart sglang-dsv41.service
+```
+
+After the ready log, check `/server_info` for `DSPARK`, `pratt-high`,
+409,600 context, 16 active-request slots and HiCache enabled. Confirm a brief
+chat and tool round trip. Restarting this unit preserves its existing boot
+enablement.
 
 ### Install and enable (user-run; needs sudo)
 

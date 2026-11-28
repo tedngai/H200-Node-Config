@@ -7,6 +7,12 @@ Updated: 2026-10-19. This is the restart-safe handoff for the isolated DSV4.1
 experiment. Read `/home/user/AGENTS.md`, then this file, then
 `docs/RESULTS.md` and `docs/SCHEDULER_OVERLAP_TEST.md`.
 
+**2026-11-28 UTC update:** The operator reported more mistakes in real use
+with DFly2 and requested the exact DSpark production rollback. The unit
+matches the saved pre-promotion checksum and the pinned image is local.
+DFly2 remained live at preflight; the user-run install and restart are pending.
+See [Restore DSpark from DFly2](OPERATIONS.md#restore-dspark-from-dfly2-user-run-needs-sudo).
+
 **2026-11-27 update:** DFly2 passed the full-checkpoint pilot and is serving
 `8012/pratt-high`. The pinned container was ready at 14:50:58 UTC and passed
 chat, reasoning and a tool round trip. Both GLM units are disabled. See

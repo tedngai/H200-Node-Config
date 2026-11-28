@@ -40,6 +40,11 @@ prompts; observed c16 active count was 16. The sampled SQL task and cold
 promotion and the same-image DSpark control was stopped before readiness.
 See [`ANGELSPEC_TEST.md`](ANGELSPEC_TEST.md).
 
+**Real-use follow-up (2026-11-28 UTC):** The operator reported more mistakes
+with DFly2 and requested a return to the previous DSpark production unit.
+This is a user-reported regression; there was no controlled quality comparison.
+The rollback passed preflight and awaits the user-run restart.
+
 ## Identity
 
 | Item | Value |
