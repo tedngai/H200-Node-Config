@@ -1,8 +1,9 @@
 # Operations
 
-**2026-11-28 UTC:** The operator requested a return to DSpark after seeing
-more mistakes with DFly2 in real use. DFly2 is still live; the exact rollback
-unit and its local pinned image have been verified. See the steps below.
+**2026-11-28 UTC:** DSpark is live again on `8012/pratt-high`. The operator
+restored the exact prior production unit after seeing more mistakes with DFly2
+in real use. The previous pinned image was ready at 02:05:16 UTC, 9 min 26 s
+after container start. `/server_info`, chat, reasoning and tools passed.
 
 **2026-11-27:** the operator selected DFly2 after the full-checkpoint pilot.
 The prior phase 2b DSpark unit is the exact rollback. Follow

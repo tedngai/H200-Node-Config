@@ -1,5 +1,9 @@
 # AngelSpec DFly2 test — DeepSeek-V4.1-Flash-1017
 
+**2026-11-28 UTC: The operator restored the previous DSpark production unit**
+after reporting more mistakes with DFly2 in real use. DSpark passed readiness
+and the chat, reasoning and tool smoke on `8012/pratt-high`.
+
 **2026-11-27: DFly2 served the full checkpoint on eight H200s. The operator
 selected it for production.** The DSpark control was stopped during startup
 at 14:30 UTC to free the GPUs for promotion; it produced no same-image
@@ -92,7 +96,7 @@ Raw client evidence: `evidence/angelspec-runtime-20261127/`.
 
 ## Production promotion
 
-DFly2 is serving production at `8012/pratt-high`. With the preserved test
+DFly2 served production at `8012/pratt-high`. With the preserved test
 compilation cache, the container started at 14:44:57 UTC and logged readiness
 at 14:50:58 UTC (**6 min 1 s**). Live settings matched the pilot, including
 409,600 context, 16 maximum active requests, HiCache, and six verify slots.

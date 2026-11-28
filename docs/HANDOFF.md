@@ -7,19 +7,24 @@ Updated: 2026-10-19. This is the restart-safe handoff for the isolated DSV4.1
 experiment. Read `/home/user/AGENTS.md`, then this file, then
 `docs/RESULTS.md` and `docs/SCHEDULER_OVERLAP_TEST.md`.
 
-**2026-11-28 UTC update:** The operator reported more mistakes in real use
-with DFly2 and requested the exact DSpark production rollback. The unit
-matches the saved pre-promotion checksum and the pinned image is local.
-DFly2 remained live at preflight; the user-run install and restart are pending.
-See [Restore DSpark from DFly2](OPERATIONS.md#restore-dspark-from-dfly2-user-run-needs-sudo).
+**2026-11-28 UTC update:** The operator restored the exact DSpark production
+unit after reporting more mistakes with DFly2 in real use. The pinned
+image started at 01:55:50 UTC and was ready at 02:05:16 UTC (9 min 26 s).
+`8012/pratt-high` verified `DSPARK` block size 5, 409,600 context, 16 active
+request slots, and HiCache. Chat, separated reasoning and a two-turn tool
+call passed; zero automatic restarts. The unit is still enabled at boot.
+The unpinned Hugging Face revision resolved to
+`08c8657f02291e11b6f6b63e0e16014f8e748518`. Its 48 weight shards and other
+shared files resolve to the same cached blobs as `1bae0e1088993b9b82de08f59de5be5a34e42170`;
+the new snapshot includes `chat_template.jinja`. See [Operations](OPERATIONS.md).
 
-**2026-11-27 update:** DFly2 passed the full-checkpoint pilot and is serving
+**2026-11-27 promotion:** DFly2 passed the full-checkpoint pilot and served
 `8012/pratt-high`. The pinned container was ready at 14:50:58 UTC and passed
 chat, reasoning and a tool round trip. Both GLM units are disabled. See
 [`ANGELSPEC_TEST.md`](ANGELSPEC_TEST.md) for results, installation and rollback.
 The 2026-10-19 observations below describe the previous test unit.
 
-## Current state
+## Historical phase 2b test state (2026-10-19)
 
 - Project: `/home/user/dsv41-flash-inference`
 - Public branch: `main` (recipe); development branch: `dsv41-flash-1017`

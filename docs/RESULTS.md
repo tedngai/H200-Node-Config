@@ -41,9 +41,11 @@ promotion and the same-image DSpark control was stopped before readiness.
 See [`ANGELSPEC_TEST.md`](ANGELSPEC_TEST.md).
 
 **Real-use follow-up (2026-11-28 UTC):** The operator reported more mistakes
-with DFly2 and requested a return to the previous DSpark production unit.
-This is a user-reported regression; there was no controlled quality comparison.
-The rollback passed preflight and awaits the user-run restart.
+with DFly2 and restored the previous DSpark production unit. This is a
+user-reported regression; there was no controlled quality comparison.
+DSpark was ready in **9 min 26 s**, with **45,075,200** full GPU KV tokens,
+**51,712** SWA tokens and at least **21,707 MiB** free HBM per GPU at readiness.
+Chat, separated reasoning, tool calls and a second-turn tool response passed.
 
 ## Identity
 
