@@ -7,6 +7,11 @@ Updated: 2026-10-19. This is the restart-safe handoff for the isolated DSV4.1
 experiment. Read `/home/user/AGENTS.md`, then this file, then
 `docs/RESULTS.md` and `docs/SCHEDULER_OVERLAP_TEST.md`.
 
+**2026-12-14 UTC update:** The 1214 upgrade is prepared, with weight staging
+started while 1017 is serving `8012/pratt-high`. The 1214 service is not
+installed. See [Flash-1214 upgrade](FLASH_1214_UPGRADE.md) for the pinned
+checkpoint, preflight, cutover, verification and exact 1017 rollback.
+
 **2026-11-28 UTC update:** The operator restored the exact DSpark production
 unit after reporting more mistakes with DFly2 in real use. The pinned
 image started at 01:55:50 UTC and was ready at 02:05:16 UTC (9 min 26 s).

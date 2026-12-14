@@ -1,5 +1,8 @@
 # Operations
 
+For the prepared 1214 checkpoint cutover and 1017 rollback, see
+[`FLASH_1214_UPGRADE.md`](FLASH_1214_UPGRADE.md).
+
 **2026-11-28 UTC:** DSpark is live again on `8012/pratt-high`. The operator
 restored the exact prior production unit after seeing more mistakes with DFly2
 in real use. The previous pinned image was ready at 02:05:16 UTC, 9 min 26 s

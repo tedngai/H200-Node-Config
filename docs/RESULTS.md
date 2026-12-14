@@ -47,6 +47,15 @@ DSpark was ready in **9 min 26 s**, with **45,075,200** full GPU KV tokens,
 **51,712** SWA tokens and at least **21,707 MiB** free HBM per GPU at readiness.
 Chat, separated reasoning, tool calls and a second-turn tool response passed.
 
+**Flash-1214 checkpoint preflight (2026-12-14 UTC):** The pinned SGLang image
+parsed the new unit arguments and loaded the 1214 model config offline. The
+existing tool detector parsed a synthetic two-call response encoded by the
+1214 reference, both streamed and whole. Ordinary chat matched; a two-tool
+continuation matched after aligning reasoning budgets. There are no 1214
+GPU, inference speed or model quality measurements yet. See
+[`FLASH_1214_UPGRADE.md`](FLASH_1214_UPGRADE.md) for the encoder differences and
+cutover procedure.
+
 ## Identity
 
 | Item | Value |
