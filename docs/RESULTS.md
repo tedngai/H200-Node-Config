@@ -48,9 +48,12 @@ DSpark was ready in **9 min 26 s**, with **45,075,200** full GPU KV tokens,
 Chat, separated reasoning, tool calls and a second-turn tool response passed.
 
 **Flash-1214 checkpoint preflight (2026-12-14 UTC):** The pinned SGLang image
-parsed the new unit arguments and loaded the 1214 model config offline. The
-existing tool detector parsed a synthetic two-call response encoded by the
-1214 reference, both streamed and whole. Ordinary chat matched; a two-tool
+parsed the new unit arguments and resolved the config, tokenizer and all 48
+1214 shards offline. The 510.3 GB download took 7 min 46 s; shard sizes and
+headers were checked against the pinned snapshot, and all 96,085 tensor
+shapes and dtypes matched 1017. The existing tool detector parsed a synthetic
+two-call response encoded by the 1214 reference, both streamed and whole.
+Ordinary chat matched; a two-tool
 continuation matched after aligning reasoning budgets. There are no 1214
 GPU, inference speed or model quality measurements yet. See
 [`FLASH_1214_UPGRADE.md`](FLASH_1214_UPGRADE.md) for the encoder differences and

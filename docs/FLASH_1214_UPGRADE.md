@@ -1,9 +1,9 @@
 # DeepSeek-V4.1-Flash-1214 upgrade
 
 **Status (2026-12-14 UTC):** `8012/pratt-high` is still serving
-DeepSeek-V4.1-Flash-1017. The 1214 candidate passed systemd and CPU config/CLI
-preflight; the pinned snapshot is being staged on `/raid`. No 1214 GPU startup
-or API validation has run.
+DeepSeek-V4.1-Flash-1017. The complete 1214 snapshot is staged and verified on
+`/raid`, and the candidate passed systemd and offline SGLang preflight. The
+operator cutover is pending. No 1214 GPU startup or API validation has run.
 
 ## What changes
 
@@ -11,6 +11,9 @@ or API validation has run.
   pinned at `8108c1f477ea07125394e8be834696f6f9b13cfe`. All 48 shards changed
   relative to 1017; they total 510,296,712,944 bytes. The published model config,
   precision, tokenizer files and set of indexed tensor names match 1017.
+  The download completed in 7 min 46 s. All shards matched the pinned Hub
+  sizes and cache object IDs, all 96,085 tensor headers matched the index and
+  the 1017 shapes and dtypes, and SGLang found the complete snapshot offline.
 - The unit uses the existing pinned SGLang image and starts from the staged
   Hugging Face cache (`HF_HUB_OFFLINE=1`). It preserves `8012/pratt-high`,
   409,600 tokens including output, 16 active slots, TP8/EP8, native DSpark
@@ -26,8 +29,8 @@ or API validation has run.
 
 ## Cutover (operator runs the privileged commands)
 
-Wait for the download to complete. Both models need the same eight GPUs;
-schedule an outage. 1017 took 9 min 26 s to start after the last rollback.
+Both models need the same eight GPUs; schedule an outage. 1017 took
+9 min 26 s to start after the last rollback.
 Budget roughly 10 minutes for the new start; its actual startup time is unknown.
 Existing in-memory KV/HiCache prefixes are cold after a restart.
 
