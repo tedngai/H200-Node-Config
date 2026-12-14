@@ -11,7 +11,8 @@ experiment. Read `/home/user/AGENTS.md`, then this file, then
 The operator restarted at 13:49:11 UTC; the readiness log appeared at
 13:59:24 UTC. Verified the pinned revision and the existing 409,600-token,
 16-slot DSpark/HiCache profile. Local chat, separated reasoning, tool
-continuation and a streamed parallel tool round trip passed. See
+continuation and a streamed parallel tool round trip passed, as did cold
+retrieval with a 407,959-token prompt. See
 [Flash-1214 upgrade](FLASH_1214_UPGRADE.md) for the exact 1017 rollback.
 
 **2026-11-28 UTC update:** The operator restored the exact DSpark production

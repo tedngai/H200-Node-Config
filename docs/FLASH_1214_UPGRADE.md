@@ -3,8 +3,9 @@
 **Status (2026-12-14 UTC):** DeepSeek-V4.1-Flash-1214 is live on
 `8012/pratt-high`. The operator restarted at 13:49:11 UTC; the service
 logged readiness at 13:59:24 UTC, about 10 min 12 s later. Local chat,
-separated reasoning, a tool round trip and a streamed two-tool round trip
-passed. See [results](RESULTS.md) for the runtime checks.
+separated reasoning, a tool round trip, a streamed two-tool round trip and
+cold retrieval with a 407,959-token prompt passed. See [results](RESULTS.md)
+for the runtime checks.
 
 ## What changes
 

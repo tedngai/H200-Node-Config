@@ -68,7 +68,11 @@ and no service restart was needed. The journal watcher expected `ready to
 go`, but this build logged `ready to roll`. Live chat, separated reasoning,
 single-tool continuation and a streamed two-tool round trip passed. The
 parallel smoke returned both expected synthetic inventory codes in one turn
-after receiving the two tool results. This is scoped API validation.
+after receiving the two tool results. A cold 407,959-token prompt recalled
+all three markers, with 40 output tokens in 78.373 s client time and zero
+cached input tokens in server logs. Post-probe minimum free HBM was
+13,095 MiB per GPU, with zero running, queued or retracted requests and
+zero automatic restarts. This is scoped API and single-request validation.
 
 ## Identity
 
