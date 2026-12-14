@@ -7,10 +7,12 @@ Updated: 2026-10-19. This is the restart-safe handoff for the isolated DSV4.1
 experiment. Read `/home/user/AGENTS.md`, then this file, then
 `docs/RESULTS.md` and `docs/SCHEDULER_OVERLAP_TEST.md`.
 
-**2026-12-14 UTC update:** All 48 Flash-1214 shards are verified on `/raid`
-and the offline preflight passed. 1017 is still serving `8012/pratt-high`;
-the operator cutover is pending. See [Flash-1214 upgrade](FLASH_1214_UPGRADE.md)
-for the pinned checkpoint, preflight, cutover, verification and exact rollback.
+**2026-12-14 UTC update:** Flash-1214 is live on `8012/pratt-high`.
+The operator restarted at 13:49:11 UTC; the readiness log appeared at
+13:59:24 UTC. Verified the pinned revision and the existing 409,600-token,
+16-slot DSpark/HiCache profile. Local chat, separated reasoning, tool
+continuation and a streamed parallel tool round trip passed. See
+[Flash-1214 upgrade](FLASH_1214_UPGRADE.md) for the exact 1017 rollback.
 
 **2026-11-28 UTC update:** The operator restored the exact DSpark production
 unit after reporting more mistakes with DFly2 in real use. The pinned

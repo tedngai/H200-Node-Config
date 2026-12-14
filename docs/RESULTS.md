@@ -53,11 +53,22 @@ parsed the new unit arguments and resolved the config, tokenizer and all 48
 headers were checked against the pinned snapshot, and all 96,085 tensor
 shapes and dtypes matched 1017. The existing tool detector parsed a synthetic
 two-call response encoded by the 1214 reference, both streamed and whole.
-Ordinary chat matched; a two-tool
-continuation matched after aligning reasoning budgets. There are no 1214
-GPU, inference speed or model quality measurements yet. See
-[`FLASH_1214_UPGRADE.md`](FLASH_1214_UPGRADE.md) for the encoder differences and
-cutover procedure.
+Ordinary chat matched; a two-tool continuation matched after aligning
+reasoning budgets. See [`FLASH_1214_UPGRADE.md`](FLASH_1214_UPGRADE.md) for
+the encoder differences.
+
+**Flash-1214 production cutover (2026-12-14 UTC):** The container started
+13:49:11 UTC and SGLang logged readiness at 13:59:24 UTC (~10 min 12 s),
+with zero automatic restarts. `/server_info` confirmed the pinned 1214
+revision, DSpark block size 5, HiCache, 409,600 context and 16 active slots
+at `8012/pratt-high`. Startup reported 45,075,200 full KV slots and 51,712
+SWA slots; observed minimum free HBM was 21,707 MiB. Initial five-second
+`/health` and `/server_info` checks timed out; retries returned HTTP 200,
+and no service restart was needed. The journal watcher expected `ready to
+go`, but this build logged `ready to roll`. Live chat, separated reasoning,
+single-tool continuation and a streamed two-tool round trip passed. The
+parallel smoke returned both expected synthetic inventory codes in one turn
+after receiving the two tool results. This is scoped API validation.
 
 ## Identity
 

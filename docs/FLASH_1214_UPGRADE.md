@@ -1,9 +1,10 @@
 # DeepSeek-V4.1-Flash-1214 upgrade
 
-**Status (2026-12-14 UTC):** `8012/pratt-high` is still serving
-DeepSeek-V4.1-Flash-1017. The complete 1214 snapshot is staged and verified on
-`/raid`, and the candidate passed systemd and offline SGLang preflight. The
-operator cutover is pending. No 1214 GPU startup or API validation has run.
+**Status (2026-12-14 UTC):** DeepSeek-V4.1-Flash-1214 is live on
+`8012/pratt-high`. The operator restarted at 13:49:11 UTC; the service
+logged readiness at 13:59:24 UTC, about 10 min 12 s later. Local chat,
+separated reasoning, a tool round trip and a streamed two-tool round trip
+passed. See [results](RESULTS.md) for the runtime checks.
 
 ## What changes
 

@@ -1,6 +1,7 @@
 # Operations
 
-For the prepared 1214 checkpoint cutover and 1017 rollback, see
+**2026-12-14 UTC:** Flash-1214 is live on `8012/pratt-high`. See the recorded
+cutover and exact 1017 rollback in
 [`FLASH_1214_UPGRADE.md`](FLASH_1214_UPGRADE.md).
 
 **2026-11-28 UTC:** DSpark is live again on `8012/pratt-high`. The operator
