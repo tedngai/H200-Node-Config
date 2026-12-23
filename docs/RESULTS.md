@@ -74,6 +74,12 @@ cached input tokens in server logs. Post-probe minimum free HBM was
 13,095 MiB per GPU, with zero running, queued or retracted requests and
 zero automatic restarts. This is scoped API and single-request validation.
 
+**Flash-1214 four-H200 preflight (2026-12-23 UTC):** The pinned image resolved
+TP4/EP4 with the same 409,600 context and 16 active slots. Live TP8 weight/KV
+measurements project ~20.06M full GPU slots on four H200s, versus a 6.55M-slot
+request footprint. This is a sizing estimate. See
+[`FLASH_1214_TP4_TEST.md`](FLASH_1214_TP4_TEST.md) for the pilot and its gates.
+
 ## Identity
 
 | Item | Value |

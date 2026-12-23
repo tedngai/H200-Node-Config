@@ -7,6 +7,13 @@ Updated: 2026-10-19. This is the restart-safe handoff for the isolated DSV4.1
 experiment. Read `/home/user/AGENTS.md`, then this file, then
 `docs/RESULTS.md` and `docs/SCHEDULER_OVERLAP_TEST.md`.
 
+**2026-12-23 UTC update:** The operator opened a maintenance window for a
+four-H200 Flash-1214 test. Argument preflight passed, and startup/KV sizing
+projects ~20.06M slots against a 6.55M-slot requirement. The operator must stop
+and start the existing TP8 systemd unit; they stopped it for this window, and
+the TP4 pilot was launched on localhost port 8013. See
+[four-H200 trial](FLASH_1214_TP4_TEST.md).
+
 **2026-12-14 UTC update:** Flash-1214 is live on `8012/pratt-high`.
 The operator restarted at 13:49:11 UTC; the readiness log appeared at
 13:59:24 UTC. Verified the pinned revision and the existing 409,600-token,
