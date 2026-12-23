@@ -84,7 +84,13 @@ request footprint. This is a sizing estimate. See
 Verified 409,600 context and 16 effective slots. Measured **22,085,120 full
 GPU KV slots**, **51,712 SWA slots** and **44,170,240 HiCache host slots**.
 Startup sample: at least 22,895 MiB free per participating GPU; GPUs 4–7 idle.
-Concurrent inference measurements pending.
+All 16 independent ~407k cold prompts recalled every marker in 19 min 46 s.
+The warmed replay reached 16 active with 2,048 tokens per request, **591.1
+aggregate / 41.0 median request tok/s**, 6,536,704 full slots (~29.6%), and
+zero retractions or OOM. Fifteen requests restored one 256-token host page
+each, causing the strict GPU-only replay check to report false. Chat,
+reasoning and tool continuation passed before and after load. The pilot was
+stopped; see [`FLASH_1214_TP4_TEST.md`](FLASH_1214_TP4_TEST.md).
 
 ## Identity
 

@@ -1,0 +1,45 @@
+{
+  "profile": "Flash-1214 TP4/EP4 on H200 GPUs 0–3",
+  "test_started_utc": "2026-12-23T13:11:17Z",
+  "post_load_checks_finished_utc": "2026-12-23T13:33:00Z",
+  "cold": {
+    "independent_requests": 16,
+    "prompt_tokens_min": 406962,
+    "prompt_tokens_max": 406971,
+    "all_three_markers_recalled_by_each_request": true,
+    "cached_tokens_each": 0,
+    "batch_wall_seconds": 1185.572,
+    "min_client_elapsed_seconds": 81.698,
+    "max_client_elapsed_seconds": 1185.476,
+    "completion_pattern": "staggered, about 73–74 seconds apart after the first completion"
+  },
+  "warm": {
+    "output_tokens_per_request": 2048,
+    "total_output_tokens": 32768,
+    "min_total_tokens_per_request": 409010,
+    "max_total_tokens_per_request": 409019,
+    "batch_wall_seconds": 55.435,
+    "wall_tokens_per_second": 591.106,
+    "median_request_tokens_per_second": 41.037,
+    "peak_running": 16,
+    "peak_queued": 1,
+    "samples_with_16_running_and_zero_queued": 48,
+    "sample_errors": 1,
+    "retractions": 0,
+    "peak_gpu_full_tokens_while_16_active": 6536704,
+    "peak_gpu_full_pool_usage": 0.29597774429117885,
+    "peak_gpu_swa_pool_usage": 0.24752475247524752,
+    "cache_sources": [
+      {"request_count": 15, "gpu_tokens_per_request": 406528, "host_tokens_per_request": 256},
+      {"request_count": 1, "gpu_tokens_per_request": 406784, "host_tokens_per_request": 0}
+    ],
+    "strict_gpu_only_cache_check": false,
+    "all_other_benchmark_checks": true
+  },
+  "chat_separated_reasoning_and_tool_continuation_preload": "pass",
+  "chat_separated_reasoning_and_tool_continuation_postload": "pass",
+  "long_request_finishes_with_zero_retractions_in_server_log": 32,
+  "runtime_oom_cuda_or_nccl_errors": 0,
+  "min_sampled_free_hbm_mib": 13553,
+  "pilot_stopped_utc": "2026-12-23T13:33:32.844731093Z"
+}

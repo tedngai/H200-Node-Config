@@ -1,7 +1,8 @@
 # Flash-1214 four-H200 trial
 
-**2026-12-23 UTC: the pilot is ready; concurrent inference results pending.**
-The pilot uses GPUs 0–3 (NVLink, same NUMA node) and listens on
+**2026-12-23 UTC: four H200s passed the scoped capacity test for 16
+simultaneous near-limit decodes.** The pilot used GPUs 0–3 (NVLink, same NUMA
+node) and listened on
 `127.0.0.1:8013/pratt-high`. The installed production unit and image match the
 verified eight-GPU baseline. The pilot keeps the same checkpoint, SGLang build,
 FP8 KV, DSpark, HiCache, private host Engram, 0.80 static memory fraction,
@@ -47,14 +48,36 @@ draft weights. The first post-ready sample showed at least **22,895 MiB free**
 on each participating GPU and zero allocated memory on GPUs 4–7. See
 [`startup evidence`](../evidence/flash-1214-tp4-startup-20261223.json).
 
+## Measured 16-request load
+
+| Check | Result |
+| --- | --- |
+| Independent cold recall | 16/16 prompts, 406,962–406,971 tokens; zero cached tokens at ingress |
+| Cold batch wall time | 1,185.57 s (~19 min 46 s); completions staggered |
+| Warm output | All 16 produced 2,048 tokens, for 409,010–409,019 total tokens per request |
+| Warm batch wall rate | **591.1 tok/s aggregate**, **41.0 tok/s median per request** |
+| Actual warm concurrency | 48 samples at 16 running / 0 queued; one transient queued during admission |
+| Peak GPU KV occupancy | 6,536,704 full slots (~29.6%); SWA peaked at ~24.8% |
+| Stability | 0 retractions across all 32 long requests, no OOM or CUDA/NCCL errors; ≥13,553 MiB free HBM sampled |
+
+Fifteen replays used 406,528 GPU-cached tokens and loaded one 256-token page from
+HiCache; the other used 406,784 GPU-cached tokens and zero host tokens.
+The original report exited 1 solely because its optional check demanded a
+strictly GPU-only replay. Logs and metrics still show all 16 decoding together
+with more than 6.53M GPU slots in use. Chat, separated reasoning, tools and tool
+continuation passed before and after load. The run confirms near-limit capacity;
+it is one synthetic workload, without a matched TP8 performance comparison or
+proof of 16 simultaneous cold prefills. See
+[`C16 evidence`](../evidence/flash-1214-tp4-c16-20261223.json).
+
 ## Run during the maintenance window
 
 The operator checks that `sglang:num_running_reqs` and `sglang:num_queue_reqs`
 are zero immediately before stopping traffic and running
 `sudo systemctl stop sglang-dsv41.service`. `8012` remains unavailable for
-the startup, benchmark and rollback. The historical eight-GPU cold c16 run took
-~18 minutes by itself and the production restart took ~10 minutes; budget an
-hour for the trial, with four-GPU timings still unknown.
+the startup, benchmark and rollback. Budget about an hour. This pilot took
+~9 min 25 s to start, ~22 minutes to test and less than a minute to stop.
+The earlier eight-GPU production start took ~10 minutes.
 
 From `/home/advtech/dsv41-flash-inference`, launch the pilot:
 
@@ -90,6 +113,9 @@ CUDA faults and retractions. Cold batch latency and warmed simultaneous decode
 are separate results. Run the smoke/tool probes again after load.
 
 ## Restore production
+
+The pilot was drained and stopped at 13:33:32 UTC. The exact eight-GPU
+production unit remains installed.
 
 Save the pilot logs before teardown. Once the pilot is drained, stop it with
 `docker stop -t 120 dsv41-flash-1214-tp4`. The operator then runs
