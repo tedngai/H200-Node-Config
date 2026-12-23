@@ -1,31 +1,25 @@
 # AGENTS.md — DeepSeek-V4.1-Flash H200 test project
 
 This file adds project-specific instructions to the global
-`/home/user/AGENTS.md`. Read the global file first.
+`$HOME/AGENTS.md`. Read the global file first.
 
 ## Scope
 
-This repository documents and tests `deepseek-ai/DeepSeek-V4.1-Flash-1017` on
-the 8xH200 node using the cookbook H200 Flash-1017 FP4 low-latency recipe with
-DSPARK, engram host tables and HiCache. It currently serves the client-facing
-**8012 / pratt-high** endpoint with the scoped-tested phase 2b profile. A
-production boot candidate is prepared, but the results here are not a
-production quality/SLA qualification.
+This repository documents DeepSeek-V4.1-Flash on the H200 node with DSpark,
+Engram host tables and HiCache. The Flash-1214 production unit serves
+**8012 / pratt-high** on eight GPUs. The isolated four-GPU Flash-1214 trial
+verified 409,600 context and 16 simultaneous near-limit decodes at
+`127.0.0.1:8013`; it was not promoted. Verify the actual service state before
+describing it as live. See `docs/FLASH_1214_TP4_TEST.md` and `docs/HANDOFF.md`.
 
 The validated GLM-5.3 service and its rollback path must be preserved. Do not
 change `/etc/systemd/system/sglang-glm53.service` or the public alias as a side
 effect of work in this repository.
 
-Current measured state (phase 2b, 2026-10-19): installed on **8012 /
-pratt-high** with `context_length=409600`, `--prefill-decode-interval 16`,
-`--chunked-prefill-size 4096` and default tails. Mixed 4-warm/4-cold decode is
-**292.4 tok/s** (ratio **0.649**, 9.33× phase 2a's 31.3). The cold-TTFT gate
-passed (74.7 s single; four-cold max 268.3 s / wall 268.5 s). Costs: c16 decode
-is 643.4 tok/s (0.974× phase 2a), 16 × 400k cold wall is 1068.9 s, and the
-2048 replay wall is 81.6 s due to a straggler. Phase 2c tails is a separate
-candidate. Do not claim production readiness or sustained load. See
-`docs/RESULTS.md`, `docs/DECODE_PROFILE.md` and
-`docs/SCHEDULER_OVERLAP_TEST.md`.
+Flash-1017 phase 2b is the historical scheduler baseline. Flash-1214 retained
+its `context_length=409600`, `--prefill-decode-interval 16`,
+`--chunked-prefill-size 4096` and default tails. See `docs/RESULTS.md` and
+`docs/SCHEDULER_OVERLAP_TEST.md` for the historical phase tests.
 
 **When resuming after a restart, read `docs/HANDOFF.md` first.** It records the
 live unit state, phase 2b evidence, the separate tails runbook, rollback, and
@@ -41,12 +35,11 @@ the exact constraints for the next session. The public-facing recipe is
 - Commit all project changes before pushing. Keep the working tree clean.
 - The installed unit is `/etc/systemd/system/sglang-dsv41.service`; the
   committed source of truth is
-  `configs/systemd/candidates/sglang-dsv41-8012-pratt-high-mr16-nodelay-ctx409600-overlap2b.service`.
-  They currently match. The 8012 phase 2a unit is the exact fallback that
-  preserves the endpoint; the 8013 phase 1/mr16 units are historical test
-  endpoints. The production boot candidate is
+  `configs/systemd/candidates/sglang-dsv41-1214-8012-pratt-high.service`.
+  Verify they match. The exact Flash-1017 rollback is
   `configs/systemd/candidates/sglang-dsv41-8012-pratt-high-mr16-nodelay-ctx409600-overlap2b-production.service`,
-  prepared but not installed. Record any intentional divergence.
+  and the 8013 phase 1/mr16 units are historical test endpoints. Record any
+  intentional divergence.
 
 ## GitHub credentials
 
@@ -54,7 +47,7 @@ A GitHub personal access token for account **`tedngai`** is stored outside this
 repository at:
 
 ```text
-/home/user/glm53-inference/.env
+$HOME/glm53-inference/.env
 ```
 
 The variable name is:
@@ -77,12 +70,12 @@ Run from this repository. This uses a temporary `GIT_ASKPASS` helper, keeps the
 token out of argv and git config, and removes the helper on exit.
 
 ```bash
-cd /home/user/dsv41-flash-inference
+cd "$HOME/dsv41-flash-inference"
 
 set -eu
 set +x
 
-ENV_FILE=/home/user/glm53-inference/.env
+ENV_FILE="$HOME/glm53-inference/.env"
 [ -f "$ENV_FILE" ] || { echo "missing $ENV_FILE"; exit 1; }
 
 set -a
@@ -124,10 +117,9 @@ retry by putting the token in the URL or in git config.
 
 - Use `python3 -m py_compile` on changed test scripts before committing.
 - Keep `docs/` and `README.md` consistent with measured results.
-- The service is not enabled and uses `Restart=no`; do not enable or restart it
-  without explicit approval. The prepared production candidate adds bounded
-  crash restart and boot enablement, but the user runs privileged
-  install/enable/restart commands.
+- The production service is boot-enabled and uses bounded
+  `Restart=on-failure`. The user runs privileged install, enable, stop and
+  restart commands.
 - Record effective flags, startup time, memory headroom, errors and the
   distinction between cold prefill, GPU-cached reuse, host-cache restoration
   and decode.

@@ -1,20 +1,29 @@
-# DeepSeek-V4.1-Flash-1017 on 8 × H200
+# DeepSeek-V4.1-Flash on H200
 
-Run `deepseek-ai/DeepSeek-V4.1-Flash-1017` on one Linux machine with **8 × H200
-141 GB GPUs, about 2 TB of host RAM, and local NVMe**. SGLang serves the model
-with TP8/EP8, native Engram host tables and HiCache. Both reference profiles
-use a **409,600-token context** and **16 running requests**.
+The eight-H200 reference service runs `deepseek-ai/DeepSeek-V4.1-Flash-1214`
+with SGLang, TP8/EP8, native Engram host tables and HiCache. The same checkpoint
+also passed a four-H200 TP4/EP4 capacity trial. Both configurations use a
+**409,600-token context including output** and **16 running requests**.
 
 This repository contains the systemd launcher, test harness and measured
 inference results. It is an experimental recipe: successful loading, measured
 speed, populated context capacity and feature correctness are separate
 milestones. It is not a turnkey distribution or a production SLA.
 
-**Latest: [AngelSpec DFly2 pilot and production recipe](docs/ANGELSPEC_TEST.md)**
-(2026-11-27). The eight-H200 pilot reached 240.7 / 621.1 / 1,749.3 aggregate
-tok/s at c1/c4/c16 and passed tools, sampled SQL, and cold ~400K recall.
-The same-image DSpark control did not run to completion. The sections below
-retain the measured October **DSpark phase 2b** baseline and rollback recipe.
+## Four-H200 capacity result (Flash-1214)
+
+| Check | Measured on TP4/EP4 |
+| --- | --- |
+| Full GPU KV capacity | **22,085,120 slots**, versus 6,553,600 tokens for 16 full contexts before overhead |
+| Concurrent decode | **16 active** with independent ~407k prompts and 2,048 generated tokens each; 29.6% peak full-pool usage and zero retractions |
+| Warm throughput | **591.1 aggregate / 41.0 median per-request tok/s** |
+| Cold recall | 16/16 prompts recalled all markers; **19 min 46 s** batch wall with staggered completions |
+
+The four-GPU result is a local capacity test; the eight-GPU unit is the
+reference service. See the [four-H200 test and reproduction steps](docs/FLASH_1214_TP4_TEST.md)
+and [Flash-1214 checkpoint upgrade](docs/FLASH_1214_UPGRADE.md).
+The historical [AngelSpec DFly2 pilot](docs/ANGELSPEC_TEST.md) and the
+Flash-1017 phase 2b results below use different checkpoints or serving profiles.
 
 ## 1. DSpark phase 2b baseline (2026-10-19)
 
@@ -37,13 +46,15 @@ retain the measured October **DSpark phase 2b** baseline and rollback recipe.
 ## 2. Requirements
 
 - Linux x86-64 with a CUDA 13-compatible NVIDIA driver.
-- **8 × NVIDIA H200 141 GB** GPUs (143,771 MiB reported by `nvidia-smi`).
-- About **2 TB host RAM**. The Engram host tables alone measure **386,736 MiB**.
+- **8 × NVIDIA H200 141 GB** GPUs for the reference service, or four for the
+  TP4/EP4 trial. Both profiles were measured on the same eight-GPU host.
+- About **2 TB host RAM** on the measured host. The eight-GPU Engram host
+  tables alone measure **386,736 MiB**.
 - Docker and the NVIDIA Container Toolkit.
 - About **510 GB** for the checkpoint plus container, cache and kernel headroom.
 - Local NVMe for the Hugging Face cache. The reference unit mounts
   `/raid/advtech/cache/huggingface`; adjust that path for your host.
-- Access to the `deepseek-ai/DeepSeek-V4.1-Flash-1017` checkpoint. Model weights
+- Access to the `deepseek-ai/DeepSeek-V4.1-Flash-1214` checkpoint. Model weights
   are not included in this repository and remain under the model provider's
   terms.
 
@@ -57,10 +68,10 @@ The image reports SGLang `0.0.0.dev1+gda64c5cbb` and CUDA 13.0.3.
 
 ## 3. Start the service
 
-The reference unit is:
+The eight-H200 Flash-1214 reference unit is:
 
 ```text
-configs/systemd/candidates/sglang-dsv41-8012-pratt-high-mr16-nodelay-ctx409600-overlap2b.service
+configs/systemd/candidates/sglang-dsv41-1214-8012-pratt-high.service
 ```
 
 Review the unit first. It is specific to this host: eight GPUs, the model cache
@@ -75,7 +86,7 @@ cd H200-Node-Config
 sudo systemctl stop sglang-glm53.service sglang-glm53-flash.service
 
 sudo install -o root -g root -m 0644 \
-  configs/systemd/candidates/sglang-dsv41-8012-pratt-high-mr16-nodelay-ctx409600-overlap2b.service \
+  configs/systemd/candidates/sglang-dsv41-1214-8012-pratt-high.service \
   /etc/systemd/system/sglang-dsv41.service
 sudo systemctl daemon-reload
 sudo systemctl start sglang-dsv41.service
@@ -84,10 +95,9 @@ sudo systemctl start sglang-dsv41.service
 docker logs -f sglang-dsv41
 ```
 
-The unit above is the exact measured test unit (`Restart=no`). For a boot-enabled
-service with bounded crash restart, use the `...-production.service` candidate in
-the same directory; it preserves every phase 2b flag and adds
-`Restart=on-failure` plus a model-cache mount dependency.
+The Flash-1214 unit uses bounded `Restart=on-failure` and a model-cache mount
+dependency. The historical Flash-1017 rollback unit is listed in the
+[upgrade runbook](docs/FLASH_1214_UPGRADE.md).
 
 Verify readiness and the effective configuration:
 
@@ -113,7 +123,7 @@ Do not expose it directly to an untrusted network.
 
 | Setting | Reference profile | Why |
 | --- | --- | --- |
-| Model | `deepseek-ai/DeepSeek-V4.1-Flash-1017` | Checkpoint revision `1bae0e1088993b9b82de08f59de5be5a34e42170` |
+| Model | `deepseek-ai/DeepSeek-V4.1-Flash-1214` | Checkpoint revision `8108c1f477ea07125394e8be834696f6f9b13cfe` |
 | Parallelism | `--tp 8 --ep-size 8` | One eight-GPU tensor/expert group |
 | Context | `--context-length 409600` | Includes output; no automatic truncation |
 | Running requests | `--max-running-requests 16` | Effective admission cap |
@@ -138,7 +148,7 @@ Unlike the 4 × RTX PRO 6000 recipe, this H200 profile keeps the two Engram tabl
 in pinned host RAM rather than an NVMe row cache. NVMe is used for checkpoint and
 cache storage; no runtime Engram reads are expected after loading.
 
-### Measured allocation
+### Historical Flash-1017 allocation (TP8/EP8, phase 2b)
 
 | Item | Value |
 | --- | ---: |
@@ -155,7 +165,7 @@ The Engram host cost is **386,736 MiB (about 378 GiB)**, not the naive ~203 GB
 of checkpoint table bytes. With TP8, the runtime keeps two replicated 4-way
 shards, one per table per rank. Plan host memory from the measured value.
 
-## 5. Measured speed
+## 5. Historical Flash-1017 speed (TP8/EP8)
 
 All numbers are client-observed and use actual generated-token counts. They are
 performance results, not quality scores. The short tests use 1,024 forced output
@@ -198,11 +208,10 @@ prefill scaling.
 | Phase 2a | `--context-length 409600` | 174.2 / 394.4 / 660.5 | 31.3 |
 | Phase 2b | `--prefill-decode-interval 16`, chunk 4096 | **181.1 / 414.0 / 643.4** | **292.4** |
 
-Phase 2b trades a small c16 decode loss and slower cold completion for a large
-mixed prefill/decode gain. It is the current reference profile, not a claim that
-every workload improves.
+Phase 2b traded a small c16 decode loss and slower cold completion for a large
+mixed prefill/decode gain. Flash-1214 retained its scheduler settings.
 
-## 6. Feature acceptance
+## 6. Historical Flash-1017 feature acceptance
 
 | Test | Result |
 | --- | --- |
@@ -215,10 +224,12 @@ every workload improves.
 | HiCache host restoration | Only a 256-token host hit observed; no 400k restoration |
 | Vision / video / audio | Not tested on this host |
 
-## 7. Reproduce the measurements
+## 7. Reproduce the benchmarks
 
-Run one probe at a time against an idle engine. The scripts use only the Python
-standard library and write timestamped reports under `evidence/`.
+Use the [four-H200 test procedure](docs/FLASH_1214_TP4_TEST.md) to reproduce
+that trial. The commands below are the phase 2b benchmark suite. Run one probe
+at a time against an idle engine. The scripts use only the Python standard
+library and write timestamped reports under `evidence/`.
 
 ```bash
 python3 -m py_compile tests/*.py
@@ -253,11 +264,11 @@ shells. The tests do not change the service configuration.
 
 | Component | Pinned source / value |
 | --- | --- |
-| Model | [`deepseek-ai/DeepSeek-V4.1-Flash-1017`](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017), revision `1bae0e1088993b9b82de08f59de5be5a34e42170` |
-| Checkpoint | 510,286,023,000 tensor bytes; 48 shards |
+| Flash-1214 | [`deepseek-ai/DeepSeek-V4.1-Flash-1214`](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214), revision `8108c1f477ea07125394e8be834696f6f9b13cfe`; 510,296,712,944 bytes across 48 shard files |
+| Flash-1017 baseline | [`deepseek-ai/DeepSeek-V4.1-Flash-1017`](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017), revision `1bae0e1088993b9b82de08f59de5be5a34e42170`; 510,286,023,000 tensor bytes across 48 shards |
 | Engine | `lmsysorg/sglang@sha256:4a5d132a06a77c8331e15845f2e925adc788b00105097ad55409afa3f4fa4860` |
 | Cookbook | [SGLang DeepSeek-V4.1 cookbook](https://lmsysorg.mintlify.app/cookbook/autoregressive/DeepSeek/DeepSeek-V4_1), H200 / Flash-1017 / FP4 / low-latency / single node |
-| Parallelism | TP8 / EP8, single node |
+| Parallelism | TP8/EP8 reference service and TP4/EP4 capacity trial, each single node |
 | Draft path | DSpark block 5; this checkpoint has no EAGLE/MTP path |
 | Host Engram layout | `private` in the pinned image; equivalent to the cookbook's `per_rank` |
 | HiCache | Cookbook H200 donor values: direct I/O, `page_first_direct`, ratio 2, `write_back` |
@@ -277,6 +288,7 @@ GPU-only KV. Do not copy its flags across without revalidating.
 - `evidence/` — timestamped reports, including failed or invalid probes.
 - `scripts/` — checkpoint verification, startup capture and readiness helpers.
 - `docs/RESULTS.md` — detailed measured results.
+- `docs/FLASH_1214_TP4_TEST.md` — four-H200 capacity, benchmark and rollback.
 - `docs/DECODE_PROFILE.md` — decode kernel profile and batch-scaling finding.
 - `docs/SCHEDULER_OVERLAP_TEST.md` — phase 2b overlap results and phase 2c plan.
 - `docs/CONTEXT_409600_TEST.md` — context-cap test and rollback.
@@ -294,5 +306,5 @@ GPU-only KV. Do not copy its flags across without revalidating.
   multi-user SLA.
 - No gateway, TLS, authentication or client-routing qualification.
 - No claim that the exact 409,600-token boundary was occupied.
-- No claim that these results transfer to 4 × RTX PRO 6000, H100 or other
-  GPU counts without a new validation.
+- No matched Flash-1214 TP4/TP8 throughput comparison or qualification on
+  other GPU architectures.

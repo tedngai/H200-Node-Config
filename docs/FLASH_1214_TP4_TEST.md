@@ -114,8 +114,9 @@ are separate results. Run the smoke/tool probes again after load.
 
 ## Restore production
 
-The pilot was drained and stopped at 13:33:32 UTC. The exact eight-GPU
-production unit remains installed.
+The pilot was drained and stopped at 13:33:32 UTC. The operator started the
+unchanged eight-GPU production unit, and the container started with the pinned
+image at 13:43:01 UTC. It was loading at the last check.
 
 Save the pilot logs before teardown. Once the pilot is drained, stop it with
 `docker stop -t 120 dsv41-flash-1214-tp4`. The operator then runs

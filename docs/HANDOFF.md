@@ -9,9 +9,10 @@ experiment. Read `/home/user/AGENTS.md`, then this file, then
 
 **2026-12-23 UTC update:** The four-H200 Flash-1214 pilot measured 22.09M
 full KV slots and verified 16 simultaneous independent near-limit decodes.
-The pilot was stopped at 13:33:32 UTC and the operator was asked to start the
-existing TP8 production unit. Check the local `8012` endpoint before claiming
-production is ready. See [four-H200 trial](FLASH_1214_TP4_TEST.md).
+The pilot was stopped at 13:33:32 UTC. The unchanged TP8 production container
+started at 13:43:01 UTC with the same pinned image, and was loading at the last
+check. Verify the local `8012` endpoint for readiness. See
+[four-H200 trial](FLASH_1214_TP4_TEST.md).
 
 **2026-12-14 UTC update:** Flash-1214 is live on `8012/pratt-high`.
 The operator restarted at 13:49:11 UTC; the readiness log appeared at
