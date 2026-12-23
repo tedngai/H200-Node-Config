@@ -126,6 +126,14 @@ the in-memory caches start cold after restart.
 
 ## Promote the four-GPU configuration
 
+**Live since 2026-12-23 14:02:13 UTC.** The container started at 13:53:02 UTC
+and reached readiness in ~9 min 10 s, with zero automatic restarts. The
+installed unit matches the candidate. `/server_info` confirmed TP4/EP4,
+22,085,120 full GPU KV slots, 51,712 SWA slots, 409,600 context and 16 active
+requests. HiCache reports 44,170,240 host slots. Production chat, separated
+reasoning and two-turn tools passed on `8012/pratt-high`. GPUs 4–7 were free.
+The long-context C16 benchmark was run on the isolated pilot.
+
 The operator approved TP4/EP4 for production on 2026-12-23. The candidate
 changes only GPU visibility and TP/EP degrees (plus the description) from the
 exact TP8 production unit. It retains its boot policy, pinned checkpoint and

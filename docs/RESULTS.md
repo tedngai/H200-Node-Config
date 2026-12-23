@@ -92,6 +92,12 @@ each, causing the strict GPU-only replay check to report false. Chat,
 reasoning and tool continuation passed before and after load. The pilot was
 stopped; see [`FLASH_1214_TP4_TEST.md`](FLASH_1214_TP4_TEST.md).
 
+**Flash-1214 four-H200 production cutover (2026-12-23 UTC):** The operator
+started the TP4/EP4 unit at 13:53:02 UTC; ready log 14:02:13 UTC. Verified
+`8012/pratt-high` with 409,600 context, 16 active slots and 22,085,120 full GPU
+KV slots. Chat, separated reasoning and tool continuation passed on the
+production endpoint. Zero automatic restarts, with GPUs 4–7 free at readiness.
+
 ## Identity
 
 | Item | Value |

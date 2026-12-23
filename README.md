@@ -1,9 +1,9 @@
 # DeepSeek-V4.1-Flash on H200
 
-The eight-H200 reference service runs `deepseek-ai/DeepSeek-V4.1-Flash-1214`
-with SGLang, TP8/EP8, native Engram host tables and HiCache. The same checkpoint
-also passed a four-H200 TP4/EP4 capacity trial. Both configurations use a
-**409,600-token context including output** and **16 running requests**.
+The production service runs `deepseek-ai/DeepSeek-V4.1-Flash-1214` on
+**four H200s** with SGLang, TP4/EP4, native Engram host tables and HiCache.
+The eight-H200 TP8/EP8 configuration remains available for rollback. Both
+use a **409,600-token context including output** and **16 running requests**.
 
 This repository contains the systemd launcher, test harness and measured
 inference results. It is an experimental recipe: successful loading, measured
@@ -19,8 +19,9 @@ milestones. It is not a turnkey distribution or a production SLA.
 | Warm throughput | **591.1 aggregate / 41.0 median per-request tok/s** |
 | Cold recall | 16/16 prompts recalled all markers; **19 min 46 s** batch wall with staggered completions |
 
-The four-GPU result is a local capacity test; the eight-GPU unit is the
-reference service. See the [four-H200 test and reproduction steps](docs/FLASH_1214_TP4_TEST.md)
+The four-GPU result is a local capacity test. After promotion, the production
+endpoint passed chat, reasoning and tool continuation. See the
+[four-H200 test and reproduction steps](docs/FLASH_1214_TP4_TEST.md)
 and [Flash-1214 checkpoint upgrade](docs/FLASH_1214_UPGRADE.md).
 The historical [AngelSpec DFly2 pilot](docs/ANGELSPEC_TEST.md) and the
 Flash-1017 phase 2b results below use different checkpoints or serving profiles.
@@ -46,8 +47,8 @@ Flash-1017 phase 2b results below use different checkpoints or serving profiles.
 ## 2. Requirements
 
 - Linux x86-64 with a CUDA 13-compatible NVIDIA driver.
-- **8 × NVIDIA H200 141 GB** GPUs for the reference service, or four for the
-  TP4/EP4 trial. Both profiles were measured on the same eight-GPU host.
+- **4 × NVIDIA H200 141 GB** GPUs for TP4/EP4, or eight for the TP8/EP8
+  rollback. Both profiles were measured on the same eight-GPU host.
 - About **2 TB host RAM** on the measured host. The eight-GPU Engram host
   tables alone measure **386,736 MiB**.
 - Docker and the NVIDIA Container Toolkit.
@@ -68,13 +69,13 @@ The image reports SGLang `0.0.0.dev1+gda64c5cbb` and CUDA 13.0.3.
 
 ## 3. Start the service
 
-The eight-H200 Flash-1214 reference unit is:
+The four-H200 Flash-1214 production unit is:
 
 ```text
-configs/systemd/candidates/sglang-dsv41-1214-8012-pratt-high.service
+configs/systemd/candidates/sglang-dsv41-1214-tp4-8012-pratt-high.service
 ```
 
-Review the unit first. It is specific to this host: eight GPUs, the model cache
+Review the unit first. It is specific to this host: GPUs 0–3, the model cache
 mount, port 8012 and the served name `pratt-high`. Change those values for your
 environment.
 
@@ -82,11 +83,11 @@ environment.
 git clone https://github.com/tedngai/H200-Node-Config.git
 cd H200-Node-Config
 
-# Stop any other full-model engine first. Both need all eight GPUs.
+# Free GPUs 0–3; the GLM rollback engines occupy all eight GPUs.
 sudo systemctl stop sglang-glm53.service sglang-glm53-flash.service
 
 sudo install -o root -g root -m 0644 \
-  configs/systemd/candidates/sglang-dsv41-1214-8012-pratt-high.service \
+  configs/systemd/candidates/sglang-dsv41-1214-tp4-8012-pratt-high.service \
   /etc/systemd/system/sglang-dsv41.service
 sudo systemctl daemon-reload
 sudo systemctl start sglang-dsv41.service
@@ -96,8 +97,8 @@ docker logs -f sglang-dsv41
 ```
 
 The Flash-1214 unit uses bounded `Restart=on-failure` and a model-cache mount
-dependency. The historical Flash-1017 rollback unit is listed in the
-[upgrade runbook](docs/FLASH_1214_UPGRADE.md).
+dependency. See the [exact TP8 rollback](docs/FLASH_1214_TP4_TEST.md#promote-the-four-gpu-configuration)
+and the [historical Flash-1017 rollback](docs/FLASH_1214_UPGRADE.md).
 
 Verify readiness and the effective configuration:
 
@@ -124,7 +125,7 @@ Do not expose it directly to an untrusted network.
 | Setting | Reference profile | Why |
 | --- | --- | --- |
 | Model | `deepseek-ai/DeepSeek-V4.1-Flash-1214` | Checkpoint revision `8108c1f477ea07125394e8be834696f6f9b13cfe` |
-| Parallelism | `--tp 8 --ep-size 8` | One eight-GPU tensor/expert group |
+| Parallelism | `--tp 4 --ep-size 4` | One four-GPU tensor/expert group |
 | Context | `--context-length 409600` | Includes output; no automatic truncation |
 | Running requests | `--max-running-requests 16` | Effective admission cap |
 | Admission delay | `--min-free-slots-delay 0` | Keeps all 16 slots usable; phase 2b |
@@ -268,7 +269,7 @@ shells. The tests do not change the service configuration.
 | Flash-1017 baseline | [`deepseek-ai/DeepSeek-V4.1-Flash-1017`](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017), revision `1bae0e1088993b9b82de08f59de5be5a34e42170`; 510,286,023,000 tensor bytes across 48 shards |
 | Engine | `lmsysorg/sglang@sha256:4a5d132a06a77c8331e15845f2e925adc788b00105097ad55409afa3f4fa4860` |
 | Cookbook | [SGLang DeepSeek-V4.1 cookbook](https://lmsysorg.mintlify.app/cookbook/autoregressive/DeepSeek/DeepSeek-V4_1), H200 / Flash-1017 / FP4 / low-latency / single node |
-| Parallelism | TP8/EP8 reference service and TP4/EP4 capacity trial, each single node |
+| Parallelism | TP4/EP4 production and TP8/EP8 rollback, each single node |
 | Draft path | DSpark block 5; this checkpoint has no EAGLE/MTP path |
 | Host Engram layout | `private` in the pinned image; equivalent to the cookbook's `per_rank` |
 | HiCache | Cookbook H200 donor values: direct I/O, `page_first_direct`, ratio 2, `write_back` |

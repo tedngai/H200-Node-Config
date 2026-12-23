@@ -7,9 +7,9 @@ This file adds project-specific instructions to the global
 
 This repository documents DeepSeek-V4.1-Flash on the H200 node with DSpark,
 Engram host tables and HiCache. The Flash-1214 production unit serves
-**8012 / pratt-high** on eight GPUs. The isolated four-GPU Flash-1214 trial
-verified 409,600 context and 16 simultaneous near-limit decodes at
-`127.0.0.1:8013`; it was not promoted. Verify the actual service state before
+**8012 / pratt-high** on four GPUs. The isolated Flash-1214 trial verified
+409,600 context and 16 simultaneous near-limit decodes before promotion.
+The eight-GPU Flash-1214 unit is the exact rollback. Verify service state before
 describing it as live. See `docs/FLASH_1214_TP4_TEST.md` and `docs/HANDOFF.md`.
 
 The validated GLM-5.3 service and its rollback path must be preserved. Do not
@@ -35,8 +35,10 @@ the exact constraints for the next session. The public-facing recipe is
 - Commit all project changes before pushing. Keep the working tree clean.
 - The installed unit is `/etc/systemd/system/sglang-dsv41.service`; the
   committed source of truth is
+  `configs/systemd/candidates/sglang-dsv41-1214-tp4-8012-pratt-high.service`.
+  Verify they match. The exact TP8 rollback is
   `configs/systemd/candidates/sglang-dsv41-1214-8012-pratt-high.service`.
-  Verify they match. The exact Flash-1017 rollback is
+  The historical Flash-1017 rollback is
   `configs/systemd/candidates/sglang-dsv41-8012-pratt-high-mr16-nodelay-ctx409600-overlap2b-production.service`,
   and the 8013 phase 1/mr16 units are historical test endpoints. Record any
   intentional divergence.
