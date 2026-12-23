@@ -1,5 +1,10 @@
 # Operations
 
+The current node runs DeepSeek on GPUs 0–3 and
+[Inkling-2-Small](INKLING2_SMALL_TP4.md) on GPUs 4–7. Drain and stop the Inkling
+container `sglang-inkling2-small` before any eight-GPU startup or rollback
+below. The old 8013 DeepSeek endpoints in this document are historical.
+
 **2026-12-14 UTC:** Flash-1214 is live on `8012/pratt-high`. See the recorded
 cutover and exact 1017 rollback in
 [`FLASH_1214_UPGRADE.md`](FLASH_1214_UPGRADE.md).

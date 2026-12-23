@@ -7,6 +7,14 @@ Updated: 2026-10-19. This is the restart-safe handoff for the isolated DSV4.1
 experiment. Read `/home/user/AGENTS.md`, then this file, then
 `docs/RESULTS.md` and `docs/SCHEDULER_OVERLAP_TEST.md`.
 
+**Dual-model deployment (2026-12-23 UTC):** DeepSeek Flash-1214 uses GPUs 0–3
+at `8012/pratt-high` with 16 active slots. Inkling-2-Small uses GPUs 4–7 at
+LAN `8013/pratt-high-fast` with six active slots. Both limits are 409,600
+tokens. Inkling's six independent near-limit inference requests passed; its
+stopped 256K container is retained for rollback. See
+[`INKLING2_SMALL_TP4.md`](INKLING2_SMALL_TP4.md). Stop Inkling before resuming
+any eight-GPU engine.
+
 **2026-12-23 UTC update:** The four-H200 Flash-1214 pilot measured 22.09M
 full KV slots and verified 16 simultaneous independent near-limit decodes.
 The pilot was stopped at 13:33:32 UTC. The unchanged TP8 production container

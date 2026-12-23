@@ -1,4 +1,4 @@
-# AGENTS.md — DeepSeek-V4.1-Flash H200 test project
+# AGENTS.md — H200 inference node
 
 This file adds project-specific instructions to the global
 `$HOME/AGENTS.md`. Read the global file first.
@@ -11,6 +11,11 @@ Engram host tables and HiCache. The Flash-1214 production unit serves
 409,600 context and 16 simultaneous near-limit decodes before promotion.
 The eight-GPU Flash-1214 unit is the exact rollback. Verify service state before
 describing it as live. See `docs/FLASH_1214_TP4_TEST.md` and `docs/HANDOFF.md`.
+
+Inkling-2-Small runs separately on GPUs 4–7 as `8013/pratt-high-fast` with
+409,600 tokens and six active slots. Its launcher, validation and 256K rollback
+are documented in `docs/INKLING2_SMALL_TP4.md`. Drain and stop Inkling before
+starting any engine that uses all eight GPUs.
 
 The validated GLM-5.3 service and its rollback path must be preserved. Do not
 change `/etc/systemd/system/sglang-glm53.service` or the public alias as a side

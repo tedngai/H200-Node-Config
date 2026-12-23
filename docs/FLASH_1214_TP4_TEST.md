@@ -173,8 +173,9 @@ Verify the installed candidate, Docker device IDs, `/v1/models` and
 full/SWA pools). Run the local `openai_probe.py` smoke and tools checks against
 `http://127.0.0.1:8012` before resuming traffic.
 
-**Exact rollback:** after draining traffic, reinstall the fixed TP8 unit, then
-reload and restart:
+**Exact rollback:** after draining traffic, stop
+[Inkling-2-Small](INKLING2_SMALL_TP4.md) if it is running, then reinstall the
+fixed TP8 unit, reload and restart:
 
 ```bash
 sudo install -o root -g root -m 0644 \

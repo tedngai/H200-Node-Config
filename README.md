@@ -1,9 +1,19 @@
-# DeepSeek-V4.1-Flash on H200
+# H200 node: DeepSeek and Inkling
 
 The production service runs `deepseek-ai/DeepSeek-V4.1-Flash-1214` on
 **four H200s** with SGLang, TP4/EP4, native Engram host tables and HiCache.
 The eight-H200 TP8/EP8 configuration remains available for rollback. Both
 use a **409,600-token context including output** and **16 running requests**.
+Inkling-2-Small runs on the other four H200s with the same context limit.
+
+| Model | GPUs | OpenAI API port / alias | Context including output | Active slots |
+| --- | --- | --- | ---: | ---: |
+| DeepSeek-V4.1-Flash-1214 | 0–3 | `8012` / `pratt-high` | 409,600 | 16 |
+| Inkling-2-Small | 4–7 | LAN `8013` / `pratt-high-fast` | 409,600 | 6 |
+
+See the [Inkling launch, six-session benchmark and 256K rollback](docs/INKLING2_SMALL_TP4.md).
+The setup below covers DeepSeek. Stop Inkling before starting any eight-GPU
+rollback model.
 
 This repository contains the systemd launcher, test harness and measured
 inference results. It is an experimental recipe: successful loading, measured
