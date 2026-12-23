@@ -14,6 +14,11 @@ started at 13:43:01 UTC with the same pinned image, and was loading at the last
 check. Verify the local `8012` endpoint for readiness. See
 [four-H200 trial](FLASH_1214_TP4_TEST.md).
 
+**Four-GPU production cutover approved:** The TP4/EP4 unit is prepared and
+passed static preflight. The operator must install and restart it. Verify the
+installed unit and API before recording it as live. Exact deployment and TP8
+rollback commands are in the [promotion runbook](FLASH_1214_TP4_TEST.md#promote-the-four-gpu-configuration).
+
 **2026-12-14 UTC update:** Flash-1214 is live on `8012/pratt-high`.
 The operator restarted at 13:49:11 UTC; the readiness log appeared at
 13:59:24 UTC. Verified the pinned revision and the existing 409,600-token,

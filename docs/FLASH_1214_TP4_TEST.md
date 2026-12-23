@@ -123,3 +123,56 @@ Save the pilot logs before teardown. Once the pilot is drained, stop it with
 `sudo systemctl start sglang-dsv41.service` using the already-installed TP8
 unit. Verify `8012/pratt-high` and the TP8 profile after it becomes ready;
 the in-memory caches start cold after restart.
+
+## Promote the four-GPU configuration
+
+The operator approved TP4/EP4 for production on 2026-12-23. The candidate
+changes only GPU visibility and TP/EP degrees (plus the description) from the
+exact TP8 production unit. It retains its boot policy, pinned checkpoint and
+image, HiCache, DSpark, 409,600 context, and 16 active requests on
+`8012/pratt-high`. Systemd verification confirmed that the device list is
+passed to Docker as one quoted argument. Budget about 10 minutes of
+unavailability for the restart and expect a cold cache.
+
+Pause incoming traffic for the cutover. The operator runs:
+
+```bash
+(
+  set -euo pipefail
+  cd /home/advtech/dsv41-flash-inference
+  units=configs/systemd/candidates
+  unit=/etc/systemd/system/sglang-dsv41.service
+  sudo -v
+  cmp "$units/sglang-dsv41-1214-8012-pratt-high.service" "$unit"
+  # A server that is still starting may have no listener or request gauges.
+  listeners=$(ss -H -ltn '( sport = :8012 )')
+  if [[ -n "$listeners" ]]; then
+    curl -fsS --max-time 10 http://127.0.0.1:8012/metrics | awk '
+      /^sglang:num_running_reqs\{/ { running++; if ($NF != 0) busy = 1 }
+      /^sglang:num_queue_reqs\{/ { queued++; if ($NF != 0) busy = 1 }
+      END { exit !(running && queued && !busy) }
+    ' || { echo "Engine is busy or metrics are unavailable; no restart"; exit 1; }
+  fi
+  sudo install -o root -g root -m 0644 \
+    "$units/sglang-dsv41-1214-tp4-8012-pratt-high.service" "$unit"
+  sudo systemctl daemon-reload
+  sudo systemctl restart sglang-dsv41.service
+)
+```
+
+Verify the installed candidate, Docker device IDs, `/v1/models` and
+`/server_info` (TP4/EP4, 409,600 context, 16 effective active slots and the
+full/SWA pools). Run the local `openai_probe.py` smoke and tools checks against
+`http://127.0.0.1:8012` before resuming traffic.
+
+**Exact rollback:** after draining traffic, reinstall the fixed TP8 unit, then
+reload and restart:
+
+```bash
+sudo install -o root -g root -m 0644 \
+  /home/advtech/dsv41-flash-inference/configs/systemd/candidates/sglang-dsv41-1214-8012-pratt-high.service \
+  /etc/systemd/system/sglang-dsv41.service &&
+sudo systemctl daemon-reload &&
+sudo systemctl reset-failed sglang-dsv41.service &&
+sudo systemctl restart sglang-dsv41.service
+```
