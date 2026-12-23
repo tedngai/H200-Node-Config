@@ -80,6 +80,12 @@ measurements project ~20.06M full GPU slots on four H200s, versus a 6.55M-slot
 request footprint. This is a sizing estimate. See
 [`FLASH_1214_TP4_TEST.md`](FLASH_1214_TP4_TEST.md) for the pilot and its gates.
 
+**Flash-1214 four-H200 startup (2026-12-23 UTC):** Ready in ~9 min 25 s.
+Verified 409,600 context and 16 effective slots. Measured **22,085,120 full
+GPU KV slots**, **51,712 SWA slots** and **44,170,240 HiCache host slots**.
+Startup sample: at least 22,895 MiB free per participating GPU; GPUs 4–7 idle.
+Concurrent inference measurements pending.
+
 ## Identity
 
 | Item | Value |

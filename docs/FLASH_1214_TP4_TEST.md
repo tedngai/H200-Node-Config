@@ -1,6 +1,6 @@
 # Flash-1214 four-H200 trial
 
-**2026-12-23 UTC: preflight passed and the pilot launched; inference results pending.**
+**2026-12-23 UTC: the pilot is ready; concurrent inference results pending.**
 The pilot uses GPUs 0–3 (NVLink, same NUMA node) and listens on
 `127.0.0.1:8013/pratt-high`. The installed production unit and image match the
 verified eight-GPU baseline. The pilot keeps the same checkpoint, SGLang build,
@@ -34,6 +34,18 @@ the H200 host. As on TP8, its offline tokenizer-only probe for automatic
 parser selection fell back to the architecture and selected `deepseek-v41` /
 `deepseekv41`. The pinned tokenizer itself loaded offline; four generated
 407k test prompts calibrated to 406,961–406,967 raw tokens in a CPU check.
+
+## Measured startup
+
+The container started at **13:01:15 UTC**, and SGLang logged ready at
+**13:10:40 UTC** (~9 min 25 s). `/server_info`, `/v1/models` and scheduler
+metrics verified TP4/EP4 on GPUs 0–3, 409,600 context and 16 effective slots
+with truncation disabled. The shared GPU pool has **22,085,120 full slots**
+(3.37× 16 full contexts before overhead) and **51,712 SWA slots**. HiCache
+reported **44,170,240** host slots. Rank 0 loaded 72.61 GiB target and 2.09 GiB
+draft weights. The first post-ready sample showed at least **22,895 MiB free**
+on each participating GPU and zero allocated memory on GPUs 4–7. See
+[`startup evidence`](../evidence/flash-1214-tp4-startup-20261223.json).
 
 ## Run during the maintenance window
 
